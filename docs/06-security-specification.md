@@ -144,21 +144,26 @@ object-src 'none'; base-uri 'self'; form-action 'none'
 
 **前提**: 出力は `output: 'static'` の HTML 1 枚（JS なし・画像なし）で、サーバー実行環境を持たない。ビルドは CI 上で自分の GitHub リポ情報のみを入力に実行する。
 
-### 2026-10-03 監査（`npm audit`）
+### 現在の受容リスク
 
-`npm audit fix`（semver 範囲内のロックファイル更新）で 16 件 → 4 件に低減。残り 4 件はいずれも修正版が **Astro 7 系（メジャー 2 段）** の依存にしかなく、以下の理由で受容する。
+なし（2026-12-16 時点で `npm audit` 0 件）。
 
-| 脆弱性 | 影響範囲 | 本プロジェクトへの影響 | 対応 |
-|--------|---------|----------------------|------|
-| `astro`（critical、10 件の advisory） | 下記の各機能 | **該当機能をすべて未使用のため影響なし** | Astro 5 系で運用継続。メジャー移行は 09「Astro 6 移行の検証記録」の再検証の目安に従う |
-| └ XSS 系: `define:vars`（GHSA-j687-52p2-xcff）/ spread 属性（GHSA-jrpj-wcv7-9fh9, GHSA-f48w-9m4c-m7f5）/ `transition:*`・View Transitions（GHSA-7pw4-f3q4-r2p2, GHSA-4g3v-8h47-v7g6）/ slot 名（GHSA-8hv8-536x-4wqp） | 各ディレクティブ・spread props・名前付き slot を使うコード | `src/` で未使用（grep 確認済み）。加えて CSP `script-src 'none'` で JS 実行自体を遮断 | 同上 |
-| └ SSR 系: Server Islands replay（GHSA-xr5h-phrj-8vxv）/ Host header SSRF（GHSA-2pvr-wf23-7pc7）/ base 除去の認可バイパス（GHSA-376h-93r7-7g6f） | SSR・ミドルウェア・サーバー実行時 | `output: 'static'`・アダプターなしのため該当なし | 同上 |
-| └ AVIF 画像最適化の RCE（GHSA-26w7-cxv4-gfx2） | `astro:assets` で画像を最適化するコード | 画像を一切扱わない | 同上 |
-| `sharp`（high） | 画像処理（`astro:assets`） | 画像処理を実行しない（依存として入るのみ） | 同上 |
-| `http-cache-semantics`（high） | リモート画像・SSR のキャッシュ処理 | 該当処理なし | 同上 |
-| `esbuild`（low） | **Windows** で dev サーバー起動時の任意ファイル読み取り | 開発環境は macOS、CI は Linux。dev サーバーは localhost のみ | 同上 |
+### 監査の履歴
 
-- **新たに受容する場合の条件**: 本番出力（静的 HTML）にもビルド入力にも影響しないことを確認し、この表に追記する。
+| 日付 | 結果 | 対応 |
+|------|------|------|
+| 2026-10-03 | 16 件 → 4 件 | `npm audit fix` で低減。残り 4 件（`astro` / `sharp` / `http-cache-semantics` / `esbuild`）は修正版が Astro 7 系にしかなく、該当機能（画像処理・SSR・`define:vars` 等）を使っていないため受容 |
+| 2026-12-16 | Dependabot alerts 31 件 → `npm audit` 0 件 | Astro 7 系への移行で上記の受容リスクを含めて解消。`fast-uri` はロックファイルを更新、`css-what` は下記の `overrides` で対応 |
+
+### 依存の強制指定（`overrides`）
+
+| パッケージ | 指定 | 理由 | 外す条件 |
+|-----------|------|------|---------|
+| `css-what` | `^8.1.0` | `astro` → `svgo` 4.1.0 が `^7.0.0` を要求するが、修正版は 8.1.0 以降にしかない（GHSA-4x64-245j-54h4 / GHSA-9j36-46c5-8qff / GHSA-2xp8-p559-r942）。`svgo` の SVG 最適化が動作することを確認済み | `svgo` が `css-what` 8.1.0 以降に対応した時 |
+
+### 運用
+
+- **新たに受容する場合の条件**: 本番出力（静的 HTML）にもビルド入力にも影響しないことを確認し、「現在の受容リスク」に追記する。
 - **再評価のタイミング**: 該当機能（JS・画像・SSR・`define:vars` 等）を使い始める場合、またはメジャー移行時。
 
 ## 情報公開ポリシー

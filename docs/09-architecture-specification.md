@@ -34,7 +34,7 @@ graph LR
 
 | レイヤ | 採用技術 | 採用理由 |
 |--------|---------|---------|
-| 静的サイトジェネレータ | **Astro 5.x** | 静的サイト特化・JS フレームワーク非依存・島アーキで部分的にインタラクティブに（Astro 6 は Rolldown + Tailwind v4 統合が未成熟のため当面 5 系を採用。検証記録は「Astro 6 移行の検証記録」参照） |
+| 静的サイトジェネレータ | **Astro 7.x** | 静的サイト特化・JS フレームワーク非依存・島アーキで部分的にインタラクティブに（5 系からの移行経緯は「Astro メジャー移行の検証記録」参照）。Node.js 22.23.4 以上が必要 |
 | 言語 | TypeScript | 型安全・GitHub API のレスポンスを型で扱える |
 | スタイリング | **Tailwind CSS** | Astro 公式 integration あり・ユーティリティクラスでカード UI を簡潔に書ける |
 | データ取得 | GitHub REST API（無認証） | rate limit 60/hr で十分（ビルド時のみ呼び出すため） |
@@ -42,13 +42,14 @@ graph LR
 | CI / 自動化 | GitHub Actions | GitHub ネイティブ・Pages デプロイと相性が良い |
 | ホスティング | GitHub Pages（プロジェクトページ） | 無料・github.io ドメイン・公開リポと相性 |
 
-### Astro 6 移行の検証記録
+### Astro メジャー移行の検証記録
 
 | 日付 | 検証バージョン | 結果 | 判断 |
 |---|---|---|---|
 | 2026-10-02 | astro 6.4.8（Dependabot #15） | `npm install` だけではビルド失敗。Astro 6 は Vite 7 を使うが、`@tailwindcss/vite` が hoist された Vite 8 を解決し `Missing field tsconfigPaths` エラー。`npm dedupe` で Vite 7 に統一すればビルド成功・出力 HTML も同一 | **5 系で様子見**。依存更新のたびに Vite が再分裂するリスクがあり、6 系の新機能も不要なため見送り |
+| 2026-12-16 | astro 7.5.2（Dependabot #47 を包含） | `npm dedupe` なしで `astro` / `@tailwindcss/vite` / `vitest` がすべて Vite 8.4.4 に解決され、型チェック・テスト・ビルドが成功。デフォルトの `compressHTML: 'jsx'` ではフッターの `Last built:` 直後の空白が消えるため、`compressHTML: true` を明示 | **7 系へ移行**。6 系で見送った理由（Vite の分裂）が解消し、脆弱性の修正版も 7 系にしかないため |
 
-再検証の目安: `@tailwindcss/vite` と Astro 6 が同一 Vite メジャーで解決される（dedupe 不要になる）こと。
+移行可否の判断基準: `@tailwindcss/vite` と Astro が同一 Vite メジャーで解決される（dedupe 不要である）こと。次のメジャー移行時もこれを確認する。
 
 ## インフラ
 
@@ -94,6 +95,7 @@ my-github-index/
     │       └── global.css
     ├── tests/
     │   ├── csp-output.test.ts  # ビルド成果物の検証: CSP（npm run test:dist）
+    │   ├── footer-output.test.ts # ビルド成果物の検証: フッター表示
     │   └── ogp-output.test.ts  # ビルド成果物の検証: OGP / canonical
     ├── public/                 # 静的アセット
     ├── astro.config.mjs        # base: '/my-github-index' を設定
