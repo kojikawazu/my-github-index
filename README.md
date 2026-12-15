@@ -30,7 +30,7 @@ cd front
 npm install
 ```
 
-Node.js 22 以上推奨。
+Node.js 22.23.4 以上が必要（Astro 7 の要件）。
 
 ## 使い方
 

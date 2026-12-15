@@ -93,6 +93,7 @@
 | TSK-39 | ユニットテスト導入（`pickCategory()` / `groupByCategory()` 等の純粋ロジック） | 完了 | 08 |
 | TSK-40 | CI に `check` / テスト実行ステップを追加 | 完了 | 08, 09 |
 | TSK-41 | CI に Secret scan ジョブを追加（Issue #19） | 完了 | 06, 09 |
+| TSK-42 | Dependabot alerts の解消（Astro 7 系への移行・`css-what` の `overrides`） | 完了 | 06, 08, 09 |
 
 ## スケジュール
 
